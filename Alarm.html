@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="alarm.css">
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet">
+
+    <title>alarm</title>
+</head>
+<body>
+    <div class="constructure">
+
+        <h1>MEAL <br> SCHEDULE </h1>
+        <hr>
+         <div class="meal">
+            <div>
+                <a href="breakfast.html">
+                <img src="BREAKFAST.png" alt="Breakfast">
+                <span>Breakfast</span>
+                </a>
+            </div>
+
+            <div>
+                <a href="lunch.html">
+                <img src="LUNCH.png" alt="Lunch">
+                <span>Lunch</span>
+                </a>
+            </div>
+
+            <div>
+                <a href="dinner.html">
+                <img src="DINNER.png" alt="Dinner">
+                <span>Dinner</span>
+                </a>
+            </div>
+
+            <div>
+                <a href="snack.html">
+                <img src="SNACK.png" alt="Snack">
+                <span>Snack</span>
+                </a>
+            </div>
+         </div>
+         <hr>
+    </div>
+
+    <script>
+window.addEventListener("load", () => {
+  const alarms = JSON.parse(localStorage.getItem("pixelAlarms")) || [];
+  const mealContainer = document.querySelector(".meal");
+
+  // tambahkan elemen baru di bawah meal
+  const historyDiv = document.createElement("div");
+  historyDiv.classList.add("alarm-history");
+  historyDiv.innerHTML = "<h2>Alarm History</h2>";
+
+  if (alarms.length === 0) {
+    historyDiv.innerHTML += "<p>No alarms set yet.</p>";
+  } else {
+    alarms.forEach(a => {
+      historyDiv.innerHTML += `
+        <p>${a.label} — ${a.time} (${a.day})</p>
+      `;
+    });
+  }
+
+  document.querySelector(".constructure").appendChild(historyDiv);
+});
+const alarmSound = new Audio("Alarm Sound Effect.mp3");
+alarmSound.loop = true;
+
+let alarms = JSON.parse(localStorage.getItem("pixelAlarms")) || [];
+
+setInterval(() => {
+  const now = new Date();
+  const currentTime = now.toTimeString().slice(0, 5);
+  const currentDay = now.toLocaleDateString("en-US", { weekday: "long" });
+
+  alarms.forEach((alarm, index) => {
+    if (
+      alarm.time === currentTime &&
+      (alarm.day === "Everyday" || alarm.day === currentDay)
+    ) {
+      alarmSound.play();
+
+      const notif = document.createElement("div");
+      notif.textContent = `${alarm.label} time! (${alarm.time})`;
+      notif.style.position = "fixed";
+      notif.style.bottom = "20px";
+      notif.style.left = "50%";
+      notif.style.transform = "translateX(-50%)";
+      notif.style.background = "#fff";
+      notif.style.border = "2px solid #000";
+      notif.style.padding = "10px 20px";
+      notif.style.fontFamily = "'Press Start 2P', cursive";
+      notif.style.fontSize = "10px";
+      notif.style.zIndex = "1000";
+      document.body.appendChild(notif);
+
+      const stopBtn = document.createElement("button");
+      stopBtn.textContent = "STOP";
+      stopBtn.style.marginLeft = "10px";
+      stopBtn.onclick = () => {
+        alarmSound.pause();
+        alarmSound.currentTime = 0;
+        notif.remove();
+      };
+      notif.appendChild(stopBtn);
+
+      alarms.splice(index, 1);
+      localStorage.setItem("pixelAlarms", JSON.stringify(alarms));
+    }
+  });
+}, 1000);
+
+</script>
+
+</body>
+</html>
