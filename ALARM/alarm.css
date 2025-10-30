@@ -1,0 +1,66 @@
+body{
+    background-color: #A7FFB7 ;
+    min-height: 100vh;
+    font-family: 'Pixelify Sans', sans-serif;
+    display: flex;
+    justify-content: center;
+}
+
+.constructure {
+  text-align: center;
+  width: 90%;          
+  max-width: 800px;   
+}
+
+.constructure h1 {
+    font-size: clamp(40px, 8vw, 70px);;
+    text-align: center;
+    margin: 0;
+    line-height: 1;
+}
+
+hr {
+  width:50%;
+  height: 2px;
+  background-color: black;
+  margin-top: 10;
+}
+
+.meal {
+    display: grid;
+  grid-template-columns: repeat(2, minmax(120px, auto));
+  gap: 10px; 
+  justify-content: center;
+}
+
+.meal div {
+  display: flex;
+  flex-direction: column; 
+  align-items: center;   
+            
+}
+.meal a{
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+}
+.meal img {
+  width: 20vw;
+  max-width: 160px;
+  height: auto;
+  object-fit: contain;
+  transition: transform 0.2s;
+}
+
+.meal img:hover {
+  transform: scale(1.04);
+}
+
+.meal span {
+  font-weight: bold;
+  font-size: 14px;
+}
+

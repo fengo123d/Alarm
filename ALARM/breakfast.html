@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet">
+    <title>Breakfast</title>
+</head>
+<body>
+   <!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pixel Alarm</title>
+
+<!-- Font pixel -->
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+<style>
+  body {
+    background-color: #fff3c4;
+    font-family: 'Press Start 2P', cursive;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+    background-image: url('cloud.png');
+    background-repeat: repeat-x;
+    animation: moveClouds 4s linear infinite;
+    color: #000;
+    
+  }
+  @keyframes moveClouds {
+  from { background-position: 0 0; }
+  to { background-position: -1000px 0; } /* arah & kecepatan */
+}
+.back {
+  position: absolute;
+  top: 20px;     
+  left: 20px;    
+}
+
+.back-arrow img {
+  width: 60px;   
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.back img:hover {
+  transform: scale(1.1);
+}
+
+  .container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 30px;
+  }
+
+  .image-box img {
+    width: 220px;
+    border-radius: 8px;
+  }
+
+  .clock {
+    font-size: 48px;
+    margin-top: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+  }
+
+  select {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 16px;
+    border: none;
+    background-color: transparent;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  input[type="time"] {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 28px;
+    border: none;
+    background: transparent;
+    color: black;
+    text-align: center;
+    width: 140px;
+  }
+
+  input[type="time"]::-webkit-calendar-picker-indicator {
+    display: none;
+  }
+
+  .set-days {
+    background-color: #f5f0df;
+    margin-top: 10px;
+    padding: 10px 20px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .set-btn {
+    font-family: 'Press Start 2P', cursive;
+    font-size: 16px;
+    margin-top: 15px;
+    padding: 15px 40px;
+    background-color: #ccc;
+    border: 3px solid #000;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .set-btn:hover {
+    background-color: #aaa;
+  }
+
+  .saved-msg {
+    margin-top: 15px;
+    font-size: 14px;
+    color: green;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Gambar utama -->
+  <div class="image-box">
+    <img src="breakfast.png" alt="Breakfast face">
+  </div>
+
+   <div class="back">
+                <a href="Alarm.html">
+                <img src="arrow.png" alt="Back">
+                <span></span>
+                </a>
+            </div>
+  <!-- Jam -->
+  <div class="clock">
+    <input type="time" id="timePicker" value="00:00">
+  </div>
+
+  <!-- Hari -->
+  <div class="set-days">
+    <label for="daySelect">Set days:</label>
+    <select id="daySelect">
+      <option value="Everyday">Everydays</option>
+      <option value="Sunday">Sunday</option>
+      <option value="Monday">Monday</option>
+      <option value="Tuesday">Tuesday</option>
+      <option value="Wednesday">Wednesday</option>
+      <option value="Thursday">Thursday</option>
+      <option value="Friday">Friday</option>
+      <option value="Saturday">Saturday</option>
+    </select>
+  </div>
+
+  <!-- Tombol set -->
+  <button class="set-btn" id="setBtn">SET TIME</button>
+
+  <div class="saved-msg" id="savedMsg"></div>
+</div>
+
+<script>
+const timePicker = document.getElementById("timePicker");
+const daySelect = document.getElementById("daySelect");
+const setBtn = document.getElementById("setBtn");
+const savedMsg = document.getElementById("savedMsg");
+
+// --- audio alarm ---
+const alarmSound = new Audio("Alarm Sound Effect.mp3");
+alarmSound.loop = true; // biar terus bunyi sampai dimatikan manual
+
+// --- load existing alarms ---
+let alarms = JSON.parse(localStorage.getItem("pixelAlarms")) || [];
+
+// --- aktifkan izin audio saat user klik tombol ---
+let audioEnabled = false;
+setBtn.addEventListener("click", () => {
+  if (!audioEnabled) {
+    alarmSound.play().then(() => {
+      alarmSound.pause(); // hanya buat mengaktifkan izin audio
+      alarmSound.currentTime = 0;
+      audioEnabled = true;
+    });
+  }
+
+  const timeValue = timePicker.value;
+  const dayValue = daySelect.value;
+
+  if (!timeValue) {
+    alert("Pilih waktu terlebih dahulu!");
+    return;
+  }
+
+  // buat data alarm baru
+  const newAlarm = {
+    time: timeValue,
+    day: dayValue,
+    label: "Breakfast"
+  };
+
+  alarms.push(newAlarm);
+  localStorage.setItem("pixelAlarms", JSON.stringify(alarms));
+
+  savedMsg.textContent = `✅ Alarm disimpan: ${timeValue} (${dayValue})`;
+  setTimeout(() => (savedMsg.textContent = ""), 4000);
+});
+
+// --- fungsi pengecekan alarm ---
+setInterval(() => {
+  const now = new Date();
+  const currentTime = now.toTimeString().slice(0, 5);
+  const currentDay = now.toLocaleDateString("en-US", { weekday: "long" });
+
+  alarms.forEach((alarm, index) => {
+    if (
+      alarm.time === currentTime &&
+      (alarm.day === "Everyday" || alarm.day === currentDay)
+    ) {
+      if (audioEnabled) {
+        alarmSound.play(); // mainkan otomatis TANPA alert
+      } else {
+        console.log("User belum aktifkan audio.");
+      }
+
+      // tampilkan notifikasi kecil di layar
+      const notif = document.createElement("div");
+      notif.textContent = `⏰ ${alarm.label} time! (${alarm.time})`;
+      notif.style.position = "fixed";
+      notif.style.bottom = "20px";
+      notif.style.left = "50%";
+      notif.style.transform = "translateX(-50%)";
+      notif.style.background = "#fff";
+      notif.style.border = "2px solid #000";
+      notif.style.padding = "10px 20px";
+      notif.style.fontFamily = "'Press Start 2P', cursive";
+      notif.style.fontSize = "10px";
+      notif.style.zIndex = "1000";
+      document.body.appendChild(notif);
+
+      // tombol stop
+      const stopBtn = document.createElement("button");
+      stopBtn.textContent = "STOP";
+      stopBtn.style.marginLeft = "10px";
+      stopBtn.style.cursor = "pointer";
+      stopBtn.onclick = () => {
+        alarmSound.pause();
+        alarmSound.currentTime = 0;
+        notif.remove();
+      };
+      notif.appendChild(stopBtn);
+
+      alarms.splice(index, 1);
+      localStorage.setItem("pixelAlarms", JSON.stringify(alarms));
+    }
+  });
+}, 1000);
+</script>
+
+
+</body>
+</html>
+
+</body>
+</html>
